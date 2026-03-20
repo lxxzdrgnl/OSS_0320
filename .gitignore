@@ -11,3 +11,4 @@ dist/
 *.tar
 .claude
 .superpowers
+docs/
