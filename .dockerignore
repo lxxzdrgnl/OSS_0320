@@ -1,0 +1,10 @@
+.venv
+backend/.venv
+frontend/.venv
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+.git
+.gitignore
+*.db
