@@ -2,6 +2,21 @@
 name = "portfolio-dashboard"
 version = "0.1.0"
 requires-python = ">=3.10"
+dependencies = [
+    # backend
+    "fastapi[standard]>=0.115.0",
+    "sqlalchemy>=2.0.0",
+    "yfinance>=0.2.40",
+    "httpx>=0.27.0",
+    "pydantic-settings>=2.0.0",
+    "pandas>=2.0.0",
+    "lxml>=5.0.0",
+    "html5lib>=1.1",
+    # frontend
+    "streamlit>=1.40.0",
+    "plotly>=5.24.0",
+    "python-dotenv>=1.0.0",
+]
 
-[tool.uv.workspace]
-members = ["backend", "frontend"]
+[tool.uv]
+dev-dependencies = ["pytest>=8.0"]

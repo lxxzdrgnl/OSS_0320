@@ -17,13 +17,6 @@ resolution-markers = [
     "python_full_version < '3.11'",
 ]
 
-[manifest]
-members = [
-    "portfolio-backend",
-    "portfolio-dashboard",
-    "portfolio-frontend",
-]
-
 [[package]]
 name = "altair"
 version = "6.0.0"
@@ -1443,23 +1436,25 @@ wheels = [
 ]
 
 [[package]]
-name = "portfolio-backend"
+name = "portfolio-dashboard"
 version = "0.1.0"
-source = { virtual = "backend" }
+source = { virtual = "." }
 dependencies = [
     { name = "fastapi", extra = ["standard"] },
     { name = "html5lib" },
     { name = "httpx" },
     { name = "lxml" },
     { name = "pandas" },
+    { name = "plotly" },
     { name = "pydantic-settings" },
+    { name = "python-dotenv" },
     { name = "sqlalchemy" },
+    { name = "streamlit" },
     { name = "yfinance" },
 ]
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "pytest" },
 ]
 
@@ -1470,42 +1465,16 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.27.0" },
     { name = "lxml", specifier = ">=5.0.0" },
     { name = "pandas", specifier = ">=2.0.0" },
+    { name = "plotly", specifier = ">=5.24.0" },
     { name = "pydantic-settings", specifier = ">=2.0.0" },
+    { name = "python-dotenv", specifier = ">=1.0.0" },
     { name = "sqlalchemy", specifier = ">=2.0.0" },
+    { name = "streamlit", specifier = ">=1.40.0" },
     { name = "yfinance", specifier = ">=0.2.40" },
 ]
 
 [package.metadata.requires-dev]
-dev = [
-    { name = "httpx", specifier = ">=0.27.0" },
-    { name = "pytest", specifier = ">=8.0" },
-]
-
-[[package]]
-name = "portfolio-dashboard"
-version = "0.1.0"
-source = { virtual = "." }
-
-[[package]]
-name = "portfolio-frontend"
-version = "0.1.0"
-source = { virtual = "frontend" }
-dependencies = [
-    { name = "httpx" },
-    { name = "pandas" },
-    { name = "plotly" },
-    { name = "python-dotenv" },
-    { name = "streamlit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "httpx", specifier = ">=0.27.0" },
-    { name = "pandas", specifier = ">=2.0.0" },
-    { name = "plotly", specifier = ">=5.24.0" },
-    { name = "python-dotenv", specifier = ">=1.0.0" },
-    { name = "streamlit", specifier = ">=1.40.0" },
-]
+dev = [{ name = "pytest", specifier = ">=8.0" }]
 
 [[package]]
 name = "protobuf"
