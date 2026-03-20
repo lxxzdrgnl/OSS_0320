@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 
 from .database import Base, engine
 from .config import get_settings
+from .routers import portfolio, stocks, exchange
 
 settings = get_settings()
 logging.basicConfig(
@@ -32,6 +33,10 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+app.include_router(portfolio.router)
+app.include_router(stocks.router)
+app.include_router(exchange.router)
 
 app.add_middleware(
     CORSMiddleware,
