@@ -14,8 +14,7 @@ dependencies = [
     "html5lib>=1.1",
     # frontend
     "streamlit>=1.40.0",
-    "plotly>=5.24.0",
-    "python-dotenv>=1.0.0",
+"python-dotenv>=1.0.0",
 ]
 
 [tool.uv]
