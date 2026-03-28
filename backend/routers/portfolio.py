@@ -1,14 +1,18 @@
 # backend/routers/portfolio.py
+import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+logger = logging.getLogger("portfolio.router")
+
 from ..database import get_db
-from ..schemas import PortfolioCreate, PortfolioItem, PortfolioSummary
+from ..schemas import PortfolioCreate, PortfolioItem, PortfolioSummary, SellRequest, TransactionItem
 from ..crud import (
     get_portfolio,
     get_portfolio_item,
     create_portfolio_item,
     delete_portfolio_item,
+    sell_portfolio_item,
 )
 from ..services.stock_service import get_current_price
 from ..services.fx_service import get_usdkrw_rate
@@ -62,19 +66,29 @@ def get_summary(db: Session = Depends(get_db)):
     )
 
 
-@router.post("", response_model=PortfolioItem, status_code=201, summary="종목 추가")
+@router.post("", response_model=PortfolioItem, status_code=200, summary="종목 추가 / 추가매수")
 def add_portfolio_item(item: PortfolioCreate, db: Session = Depends(get_db)):
-    existing = get_portfolio_item(db, item.ticker)
-    if existing:
-        raise HTTPException(
-            status_code=409,
-            detail={
-                "error": "CONFLICT",
-                "message": f"{item.ticker.upper()} is already in your portfolio.",
-                "status_code": 409,
-            },
-        )
     return create_portfolio_item(db, item)
+
+
+@router.post("/{ticker}/sell", response_model=TransactionItem, summary="종목 매도")
+def sell_item(ticker: str, req: SellRequest, db: Session = Depends(get_db)):
+    item = get_portfolio_item(db, ticker)
+    if not item:
+        raise HTTPException(status_code=404, detail={"error": "NOT_FOUND",
+            "message": f"{ticker.upper()} not found in portfolio.", "status_code": 404})
+    try:
+        _, tx = sell_portfolio_item(db, ticker.upper(), req.shares, req.price_usd,
+                                    req.exchange_rate, req.note)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail={"error": "BAD_REQUEST",
+            "message": str(e), "status_code": 400})
+    except Exception as e:
+        import traceback
+        logger.error(f"SELL error for {ticker}: {traceback.format_exc()}")
+        raise HTTPException(status_code=500, detail={"error": "INTERNAL",
+            "message": str(e), "status_code": 500})
+    return tx
 
 
 @router.delete("/{ticker}", status_code=204, summary="종목 삭제")

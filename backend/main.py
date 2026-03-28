@@ -10,7 +10,7 @@ from fastapi.exceptions import RequestValidationError
 
 from .database import Base, engine
 from .config import get_settings
-from .routers import portfolio, stocks, exchange
+from .routers import portfolio, stocks, exchange, transactions
 
 settings = get_settings()
 logging.basicConfig(
@@ -20,9 +20,25 @@ logging.basicConfig(
 logger = logging.getLogger("portfolio")
 
 
+def _run_migrations():
+    """Apply any schema changes not handled by create_all."""
+    with engine.connect() as conn:
+        # Add exchange_rate column to transactions if it doesn't exist yet
+        cols = [row[1] for row in conn.execute(
+            __import__("sqlalchemy").text("PRAGMA table_info(transactions)")
+        )]
+        if "exchange_rate" not in cols:
+            conn.execute(__import__("sqlalchemy").text(
+                "ALTER TABLE transactions ADD COLUMN exchange_rate REAL"
+            ))
+            conn.commit()
+            logger.info("Migrated transactions: added exchange_rate column")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    _run_migrations()
     logger.info("DB tables initialized")
     yield
 
@@ -37,6 +53,7 @@ app = FastAPI(
 app.include_router(portfolio.router)
 app.include_router(stocks.router)
 app.include_router(exchange.router)
+app.include_router(transactions.router)
 
 app.add_middleware(
     CORSMiddleware,
